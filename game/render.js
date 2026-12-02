@@ -45,7 +45,7 @@ export function drawWorld(ctx, game) {
   drawParticles(ctx, game, 'over');
   drawGantry(ctx, game);
   ctx.restore();
-  if (player && player.speed > 300 && game.mode === 'race') drawSpeedLines(ctx, game);
+  if (player && player.speed > 230 && game.mode === 'race') drawSpeedLines(ctx, game);
 }
 
 function drawWaterAndFloes(ctx, game) {
@@ -205,21 +205,23 @@ function drawTrails(ctx, game) {
         ctx.fill();
       }
       if (p.melt > 0.3 && i % 3 === 0) {
-        const dark = p.melt > 0.8;
-        ctx.strokeStyle = dark ? `rgba(10,48,92,${0.75 * fade})` : `rgba(36,100,150,${0.55 * fade})`;
-        ctx.lineWidth = dark ? 2.4 : 1.7;
-        const len = 8 + p.melt * 24;
+        const dark = p.melt > 0.72;
+        ctx.strokeStyle = dark ? `rgba(6,36,78,${0.85 * fade})` : `rgba(24,84,138,${0.7 * fade})`;
+        ctx.lineWidth = dark ? 3.6 : 2.5;
+        const len = 10 + p.melt * 36;
+        const spokes = 7;
         ctx.beginPath();
-        for (let k = 0; k < 5; k++) {
-          const a = (k / 5) * Math.PI * 2 + p.x * 0.01;
+        for (let k = 0; k < spokes; k++) {
+          const a = (k / spokes) * Math.PI * 2 + p.x * 0.01;
+          const branch = k % 2 === 0 ? len : len * 0.62;
           ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + Math.cos(a) * len, p.y + Math.sin(a) * len);
+          ctx.lineTo(p.x + Math.cos(a) * branch, p.y + Math.sin(a) * branch);
         }
         ctx.stroke();
         if (dark) {
-          ctx.fillStyle = `rgba(8,38,74,${0.65 * fade})`;
+          ctx.fillStyle = `rgba(5,30,64,${0.72 * fade})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 5 + p.melt * 4, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 6 + p.melt * 6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -323,13 +325,15 @@ export function createParticles() {
 
 export function emitParticles(particles, car, dt, rand) {
   if (car.drifting && car.speed > 140) {
-    particles.push({
-      x: car.x - Math.cos(car.angle) * car.def.length * 0.4,
-      y: car.y - Math.sin(car.angle) * car.def.length * 0.4,
-      vx: -car.vx * 0.12 + (rand() - 0.5) * 60,
-      vy: -car.vy * 0.12 + (rand() - 0.5) * 60,
-      life: 0.55, age: 0, r: 5 + rand() * 8, kind: 'mist', layer: 'over',
-    });
+    for (let puff = 0; puff < 2; puff++) {
+      particles.push({
+        x: car.x - Math.cos(car.angle) * car.def.length * 0.4 + (rand() - 0.5) * 10,
+        y: car.y - Math.sin(car.angle) * car.def.length * 0.4 + (rand() - 0.5) * 10,
+        vx: -car.vx * 0.14 + (rand() - 0.5) * 76,
+        vy: -car.vy * 0.14 + (rand() - 0.5) * 76,
+        life: 0.78, age: 0, r: 7 + rand() * 11, kind: 'mist', layer: 'over',
+      });
+    }
   }
   if (car.boosting) {
     particles.push({
@@ -379,56 +383,65 @@ function drawParticles(ctx, game, layer) {
   }
 }
 
+const SPEED_LINE_COUNT = 20;
+
 function drawSpeedLines(ctx, game) {
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-  ctx.lineWidth = 3;
+  const strength = Math.min(1, game.player.speed / 520);
+  ctx.strokeStyle = `rgba(255,255,255,${0.35 + strength * 0.3})`;
+  ctx.lineWidth = 3 + strength * 2;
   const t = game.time * 3;
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < SPEED_LINE_COUNT; i++) {
     const side = i % 2 === 0 ? 0 : 1;
-    const y = ((i * 137 + t * 220) % VIEW_H);
-    const x = side === 0 ? 12 + (i * 23) % 70 : VIEW_W - 90 + (i * 19) % 70;
+    const y = ((i * 137 + t * 260) % VIEW_H);
+    const x = side === 0 ? 10 + (i * 23) % 84 : VIEW_W - 104 + (i * 19) % 84;
+    const len = 46 + strength * 44;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x + (side === 0 ? 42 : -42), y + 8);
+    ctx.lineTo(x + (side === 0 ? len : -len), y + 10);
     ctx.stroke();
   }
 }
 
+const HUD_LAP_FONT = '900 44px Arial';
+const HUD_POS_FONT = '900 34px Arial';
+const HUD_TIME_FONT = '700 17px Arial';
+const HUD_SPEED_FONT = '900 64px Arial';
+
 export function drawHud(ctx, game) {
   const player = game.player;
   if (!player) return;
-  panel(ctx, 16, 14, 258, 124);
+  panel(ctx, 16, 14, 282, 132);
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '900 36px Arial';
-  ctx.fillText(`LAP ${Math.min(3, player.lap)}/3`, 30, 54);
-  ctx.font = '900 30px Arial';
+  ctx.font = HUD_LAP_FONT;
+  ctx.fillText(`LAP ${Math.min(3, player.lap)}/3`, 30, 60);
+  ctx.font = HUD_POS_FONT;
   ctx.fillStyle = '#ffd166';
-  ctx.fillText(`POS ${game.playerPos}/6`, 30, 90);
-  ctx.font = '700 16px Arial';
+  ctx.fillText(`POS ${game.playerPos}/6`, 30, 98);
+  ctx.font = HUD_TIME_FONT;
   ctx.fillStyle = '#cfe8f5';
-  ctx.fillText(`TIME ${formatTime(game.raceTime)}  BEST ${player.bestLap ? formatTime(player.bestLap) : '--:--'}`, 30, 118);
+  ctx.fillText(`TIME ${formatTime(game.raceTime)}  BEST ${player.bestLap ? formatTime(player.bestLap) : '--:--'}`, 30, 126);
 
   drawMinimap(ctx, game);
 
-  panel(ctx, VIEW_W - 232, VIEW_H - 128, 216, 112);
+  panel(ctx, VIEW_W - 248, VIEW_H - 132, 232, 116);
   ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.arc(VIEW_W - 202, VIEW_H - 72, 23, Math.PI * 0.75, Math.PI * 2.25);
+  ctx.arc(VIEW_W - 214, VIEW_H - 74, 25, Math.PI * 0.75, Math.PI * 2.25);
   ctx.stroke();
   ctx.strokeStyle = '#37c8d9';
   ctx.beginPath();
-  ctx.arc(VIEW_W - 202, VIEW_H - 72, 23, Math.PI * 0.75, Math.PI * 0.75 + Math.min(1, player.speed / 520) * Math.PI * 1.5);
+  ctx.arc(VIEW_W - 214, VIEW_H - 74, 25, Math.PI * 0.75, Math.PI * 0.75 + Math.min(1, player.speed / 520) * Math.PI * 1.5);
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'right';
-  ctx.font = '900 52px Arial';
-  ctx.fillText(String(speedKmh(player)), VIEW_W - 84, VIEW_H - 56);
-  ctx.font = '900 19px Arial';
+  ctx.font = HUD_SPEED_FONT;
+  ctx.fillText(String(speedKmh(player)), VIEW_W - 88, VIEW_H - 54);
+  ctx.font = '900 20px Arial';
   ctx.fillStyle = '#ffd166';
-  ctx.fillText('KM/H', VIEW_W - 32, VIEW_H - 56);
+  ctx.fillText('KM/H', VIEW_W - 30, VIEW_H - 54);
 
   panel(ctx, 16, VIEW_H - 118, 292, 102);
   ctx.textAlign = 'left';

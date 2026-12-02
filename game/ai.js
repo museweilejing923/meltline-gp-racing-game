@@ -5,6 +5,14 @@
 
 import { sampleAt, wrapAngle } from './track.js';
 
+// Brake-point tuning: rivals read curvature further ahead and bleed speed
+// earlier, so corners reward braking early instead of late lunges. The
+// rubber band pulls a touch harder so the pack stays in one frame.
+const BRAKE_LOOKAHEAD_SAMPLES = 34;
+const BRAKE_EARLY_BIAS = 2.6;
+const RUBBER_BAND_GAP_PX = 3600;
+const RUBBER_BAND_MAX = 0.065;
+
 export const AI_PROFILES = [
   { name: 'MAGENTA', color: '#e548b0', skill: 0.97, aggression: 0.8, driftHappy: 0.7 },
   { name: 'LIME', color: '#9be15d', skill: 0.94, aggression: 0.6, driftHappy: 0.4 },
@@ -38,7 +46,7 @@ export function driveAi(car, track, cars, player, profile) {
   let targetSpeed = cornerSpeedLimit(track, car.idx, profile);
   if (player && player !== car) {
     const gapPx = (player.progress - car.progress) * track.segLen;
-    targetSpeed *= 1 + clamp(gapPx / 4200, -0.06, 0.06);
+    targetSpeed *= 1 + clamp(gapPx / RUBBER_BAND_GAP_PX, -RUBBER_BAND_MAX, RUBBER_BAND_MAX);
   }
   targetSpeed = Math.min(targetSpeed, car.def.topSpeed * (0.9 + profile.skill * 0.1));
 
@@ -56,10 +64,10 @@ export function driveAi(car, track, cars, player, profile) {
 function cornerSpeedLimit(track, fromIdx, profile) {
   const latAccel = 250 + profile.skill * 130 + profile.aggression * 40;
   let limit = Infinity;
-  for (let k = 2; k < 30; k += 2) {
+  for (let k = 2; k < BRAKE_LOOKAHEAD_SAMPLES; k += 2) {
     const s = sampleAt(track, fromIdx + k);
     const c = Math.abs(s.curv);
-    if (c > 0.0004) limit = Math.min(limit, Math.sqrt(latAccel / c) + k * 2.2);
+    if (c > 0.0004) limit = Math.min(limit, Math.sqrt(latAccel / c) + k * BRAKE_EARLY_BIAS);
   }
   return clamp(limit, 150, 560);
 }

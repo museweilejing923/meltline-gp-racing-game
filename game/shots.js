@@ -43,11 +43,13 @@ function stageCover(game) {
     return input;
   });
   // The apex pad refroze the ice mid-drift; the frame we want is the moment
-  // just before it, cracks spreading and the ICE bar warning.
-  player.melt = 0.68;
+  // just before it, cracks spreading and the ICE bar warning. The camera
+  // sits closer than race framing so the drifting car and its crack trail
+  // stay large when the cover is shrunk for judging.
+  player.melt = 0.74;
   player.frost = 0.72;
-  for (const p of player.trail.slice(-16)) p.melt = Math.max(p.melt, 0.62);
-  game.camera.scale = 0.74;
+  for (const p of player.trail.slice(-16)) p.melt = Math.max(p.melt, 0.7);
+  game.camera.scale = 0.8;
   freeze(game);
   const apex = sampleAt(track, hairpin);
   game.camera.x = (player.x + apex.x) / 2;
@@ -84,7 +86,7 @@ function stageGlacier(game) {
   game.placeCarAt(behind2, pad.idx - 195, -12, 326, { lapBase: 1, lapStart: 35.0, melt: 0.33, frost: 0.28 });
   game.placeCarAt(behind3, pad.idx - 255, 8, 315, { lapBase: 1, lapStart: 35.8, melt: 0.3, frost: 0.22 });
   game.runSteps(18, (g) => autopilotInput(g.player, g.track, g.cars));
-  game.camera.scale = 0.7;
+  game.camera.scale = 0.76;
   freeze(game);
   const bridge = sampleAt(track, pad.idx + 30);
   game.camera.x = (player.x + bridge.x) / 2;
