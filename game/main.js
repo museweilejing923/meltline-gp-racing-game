@@ -242,6 +242,7 @@ function boot() {
   const ctx = canvas.getContext('2d');
   const game = createGame();
   const input = createInput(canvas);
+  window.addEventListener('keydown', () => game.audio.unlock());
   const params = new URLSearchParams(window.location.search);
   const shot = params.get('shot');
   const seed = Number(params.get('seed') || 1);

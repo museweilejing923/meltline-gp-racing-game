@@ -7,8 +7,10 @@ export function createAudio() {
   let engine = null;
   let engineGain = null;
   let noiseGain = null;
+  let unlocked = false;
   function ensure() {
     if (ctx) return true;
+    if (!unlocked) return false;
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       engine = ctx.createOscillator();
@@ -52,7 +54,7 @@ export function createAudio() {
     o.stop(ctx.currentTime + dur);
   }
   return {
-    unlock() { if (ensure() && ctx.state === 'suspended') ctx.resume(); },
+    unlock() { unlocked = true; if (ensure() && ctx.state === 'suspended') ctx.resume(); },
     setEngine(speedRatio, drifting, racing) {
       if (!ctx) return;
       engine.frequency.value = 55 + speedRatio * 165;
