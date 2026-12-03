@@ -43,9 +43,10 @@ export function drawWorld(ctx, game) {
   drawParticles(ctx, game, 'under');
   for (const car of game.cars) drawCar(ctx, car, game);
   drawParticles(ctx, game, 'over');
+  drawNamePlates(ctx, game);
   drawGantry(ctx, game);
   ctx.restore();
-  if (player && player.speed > 230 && game.mode === 'race') drawSpeedLines(ctx, game);
+  if (player && player.speed > 200 && game.mode === 'race') drawSpeedLines(ctx, game);
 }
 
 function drawWaterAndFloes(ctx, game) {
@@ -204,12 +205,12 @@ function drawTrails(ctx, game) {
         ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (p.melt > 0.3 && i % 3 === 0) {
-        const dark = p.melt > 0.72;
-        ctx.strokeStyle = dark ? `rgba(6,36,78,${0.85 * fade})` : `rgba(24,84,138,${0.7 * fade})`;
-        ctx.lineWidth = dark ? 3.6 : 2.5;
-        const len = 10 + p.melt * 36;
-        const spokes = 7;
+      if (p.melt > 0.3 && i % 2 === 0) {
+        const dark = p.melt > 0.65;
+        ctx.strokeStyle = dark ? `rgba(6,36,78,${0.9 * fade})` : `rgba(24,84,138,${0.72 * fade})`;
+        ctx.lineWidth = dark ? 4.6 : 3;
+        const len = 14 + p.melt * 48;
+        const spokes = 8;
         ctx.beginPath();
         for (let k = 0; k < spokes; k++) {
           const a = (k / spokes) * Math.PI * 2 + p.x * 0.01;
@@ -219,14 +220,42 @@ function drawTrails(ctx, game) {
         }
         ctx.stroke();
         if (dark) {
-          ctx.fillStyle = `rgba(5,30,64,${0.72 * fade})`;
+          ctx.fillStyle = `rgba(5,30,64,${0.78 * fade})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 6 + p.melt * 6, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 7 + p.melt * 8, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     });
+    drawMeltCrackBurst(ctx, car);
   }
+}
+
+// The live crack star under a car whose ice is going: dark lake water
+// showing through a ring of radiating fractures, big enough to read at
+// thumbnail size so the melt twist lands in a single glance.
+function drawMeltCrackBurst(ctx, car) {
+  if (car.melt < 0.45 || car.sinking > 0) return;
+  const strength = (car.melt - 0.45) / 0.55;
+  const reach = 34 + strength * 52;
+  ctx.fillStyle = `rgba(5,32,68,${0.55 + strength * 0.3})`;
+  ctx.beginPath();
+  ctx.ellipse(car.x, car.y, 16 + strength * 16, 11 + strength * 11, car.angle, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = `rgba(6,36,78,${0.75 + strength * 0.25})`;
+  ctx.lineWidth = 3.4 + strength * 2.2;
+  ctx.beginPath();
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + car.x * 0.013;
+    const branch = k % 2 === 0 ? reach : reach * 0.6;
+    ctx.moveTo(car.x, car.y);
+    ctx.lineTo(car.x + Math.cos(a) * branch, car.y + Math.sin(a) * branch);
+    const midX = car.x + Math.cos(a) * branch * 0.55;
+    const midY = car.y + Math.sin(a) * branch * 0.55;
+    ctx.moveTo(midX, midY);
+    ctx.lineTo(midX + Math.cos(a + 0.7) * branch * 0.3, midY + Math.sin(a + 0.7) * branch * 0.3);
+  }
+  ctx.stroke();
 }
 
 export function drawCar(ctx, car, game) {
@@ -249,7 +278,7 @@ export function drawCar(ctx, car, game) {
   ctx.ellipse(4, 5, L * 0.55, W * 0.62, car.angle, 0, Math.PI * 2);
   ctx.fill();
   ctx.rotate(car.angle);
-  ctx.scale(1.22, 1.22);
+  ctx.scale(1.55, 1.55);
   if (car.sinking > 0) {
     ctx.globalAlpha = 0.45;
     ctx.fillStyle = '#0a3a66';
@@ -270,37 +299,61 @@ export function drawCar(ctx, car, game) {
   wheel(-L * 0.32, -W * 0.55, 0);
   wheel(-L * 0.32, W * 0.55, 0);
   ctx.fillStyle = car.color;
-  ctx.strokeStyle = 'rgba(10,20,30,0.55)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(10,20,30,0.65)';
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   if (d.shape === 'dart') {
-    ctx.moveTo(L * 0.62, 0);
-    ctx.lineTo(L * 0.1, -W * 0.5);
-    ctx.lineTo(-L * 0.5, -W * 0.42);
-    ctx.lineTo(-L * 0.42, 0);
-    ctx.lineTo(-L * 0.5, W * 0.42);
-    ctx.lineTo(L * 0.1, W * 0.5);
+    // Long needle nose, pinched waist, twin tail fins: reads as an arrow.
+    ctx.moveTo(L * 0.66, 0);
+    ctx.lineTo(L * 0.16, -W * 0.5);
+    ctx.lineTo(-L * 0.34, -W * 0.4);
+    ctx.lineTo(-L * 0.56, -W * 0.72);
+    ctx.lineTo(-L * 0.44, 0);
+    ctx.lineTo(-L * 0.56, W * 0.72);
+    ctx.lineTo(-L * 0.34, W * 0.4);
+    ctx.lineTo(L * 0.16, W * 0.5);
   } else if (d.shape === 'hauler') {
-    ctx.rect(-L * 0.5, -W * 0.5, L, W);
+    // Wide square slab with a blunt nose: reads as a heavy block.
+    ctx.moveTo(L * 0.5, -W * 0.34);
+    ctx.lineTo(L * 0.5, W * 0.34);
+    ctx.lineTo(L * 0.4, W * 0.5);
+    ctx.lineTo(-L * 0.5, W * 0.5);
+    ctx.lineTo(-L * 0.5, -W * 0.5);
+    ctx.lineTo(L * 0.4, -W * 0.5);
   } else {
-    ctx.moveTo(L * 0.55, -W * 0.3);
-    ctx.lineTo(L * 0.55, W * 0.3);
-    ctx.lineTo(-L * 0.2, W * 0.5);
-    ctx.lineTo(-L * 0.52, W * 0.44);
-    ctx.lineTo(-L * 0.52, -W * 0.44);
-    ctx.lineTo(-L * 0.2, -W * 0.5);
+    // Wedge: broad flat nose tapering to a wide rear wing.
+    ctx.moveTo(L * 0.58, -W * 0.3);
+    ctx.lineTo(L * 0.58, W * 0.3);
+    ctx.lineTo(-L * 0.14, W * 0.5);
+    ctx.lineTo(-L * 0.54, W * 0.56);
+    ctx.lineTo(-L * 0.54, -W * 0.56);
+    ctx.lineTo(-L * 0.14, -W * 0.5);
   }
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.fillRect(-L * 0.52, -W * 0.5, 5, W);
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  if (d.shape === 'hauler') ctx.fillRect(-L * 0.54, -W * 0.56, 6, W * 1.12);
+  else if (d.shape === 'dart') {
+    ctx.fillRect(-L * 0.58, -W * 0.78, 5, W * 0.5);
+    ctx.fillRect(-L * 0.58, W * 0.28, 5, W * 0.5);
+  } else ctx.fillRect(-L * 0.58, -W * 0.62, 6, W * 1.24);
   ctx.fillStyle = '#12222e';
-  if (d.shape === 'hauler') ctx.fillRect(L * 0.05, -W * 0.34, L * 0.3, W * 0.68);
-  else {
+  if (d.shape === 'hauler') {
+    ctx.fillRect(L * 0.08, -W * 0.36, L * 0.3, W * 0.72);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillRect(-L * 0.42, -W * 0.4, L * 0.36, W * 0.16);
+    ctx.fillRect(-L * 0.42, W * 0.24, L * 0.36, W * 0.16);
+  } else if (d.shape === 'dart') {
     ctx.beginPath();
-    ctx.ellipse(-L * 0.02, 0, L * 0.2, W * 0.3, 0, 0, Math.PI * 2);
+    ctx.ellipse(L * 0.06, 0, L * 0.2, W * 0.26, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillRect(-L * 0.4, -1.6, L * 0.42, 3.2);
+  } else {
+    ctx.beginPath();
+    ctx.ellipse(-L * 0.04, 0, L * 0.22, W * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(-L * 0.48, -2, L * 0.34, 4);
   }
   ctx.fillStyle = '#ffffff';
   ctx.font = '900 13px Arial';
@@ -308,14 +361,22 @@ export function drawCar(ctx, car, game) {
   ctx.textBaseline = 'middle';
   ctx.fillText(String(car.raceNumber || ''), -L * 0.28, 0);
   ctx.restore();
-  if (!car.isPlayer && game && game.mode !== 'title') {
-    ctx.fillStyle = 'rgba(8,24,40,0.75)';
-    roundRect(ctx, car.x - 26, car.y - W - 22, 52, 15, 5);
+}
+
+// Name plates draw after the mist layer so drift spray never hides who is
+// who; the player's orange YOU plate marks the hero car at a glance.
+function drawNamePlates(ctx, game) {
+  if (!game || game.mode === 'title') return;
+  for (const car of game.cars) {
+    const plateY = car.y - car.def.width * 1.55 - 26;
+    ctx.fillStyle = car.isPlayer ? 'rgba(255,90,46,0.92)' : 'rgba(8,24,40,0.75)';
+    roundRect(ctx, car.x - 26, plateY, 52, 16, 5);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 10px Arial';
+    ctx.font = '800 11px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(car.name, car.x, car.y - W - 14);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(car.isPlayer ? 'YOU' : car.name, car.x, plateY + 8.5);
   }
 }
 
@@ -327,11 +388,11 @@ export function emitParticles(particles, car, dt, rand) {
   if (car.drifting && car.speed > 140) {
     for (let puff = 0; puff < 2; puff++) {
       particles.push({
-        x: car.x - Math.cos(car.angle) * car.def.length * 0.4 + (rand() - 0.5) * 10,
-        y: car.y - Math.sin(car.angle) * car.def.length * 0.4 + (rand() - 0.5) * 10,
-        vx: -car.vx * 0.14 + (rand() - 0.5) * 76,
-        vy: -car.vy * 0.14 + (rand() - 0.5) * 76,
-        life: 0.78, age: 0, r: 7 + rand() * 11, kind: 'mist', layer: 'over',
+        x: car.x - Math.cos(car.angle) * car.def.length * 0.6 + (rand() - 0.5) * 12,
+        y: car.y - Math.sin(car.angle) * car.def.length * 0.6 + (rand() - 0.5) * 12,
+        vx: -car.vx * 0.16 + (rand() - 0.5) * 80,
+        vy: -car.vy * 0.16 + (rand() - 0.5) * 80,
+        life: 0.75, age: 0, r: 7 + rand() * 9, kind: 'mist', layer: 'over',
       });
     }
   }
@@ -373,7 +434,7 @@ function drawParticles(ctx, game, layer) {
   for (const p of game.particles) {
     if (p.layer !== layer) continue;
     const a = Math.max(0, 1 - p.age / p.life);
-    if (p.kind === 'mist') ctx.fillStyle = `rgba(255,255,255,${0.55 * a})`;
+    if (p.kind === 'mist') ctx.fillStyle = `rgba(255,255,255,${0.42 * a})`;
     else if (p.kind === 'frost') ctx.fillStyle = `rgba(180,240,255,${0.7 * a})`;
     else if (p.kind === 'spark') ctx.fillStyle = `rgba(255,170,60,${0.9 * a})`;
     else ctx.fillStyle = `rgba(90,180,240,${0.8 * a})`;

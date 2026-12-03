@@ -5,21 +5,23 @@
 
 import { nearestSample, wrapAngle } from './track.js';
 
+export const MELT_SAFE_SPEEDS = { dart: 148, wedge: 176, hauler: 208 };
+
 export const CAR_DEFS = [
   {
     id: 'dart', name: 'DART', blurb: 'Light arrow. Quick, gentle on ice, slippery.',
     accel: 275, topSpeed: 432, grip: 6.5, driftGrip: 1.9, turn: 2.7,
-    safeSpeed: 148, meltRate: 0.15, width: 21, length: 40, shape: 'dart',
+    safeSpeed: MELT_SAFE_SPEEDS.dart, meltRate: 0.15, width: 18, length: 48, shape: 'dart',
   },
   {
     id: 'wedge', name: 'WEDGE', blurb: 'Balanced all-rounder. Drifts like a dream.',
     accel: 238, topSpeed: 472, grip: 8.5, driftGrip: 2.2, turn: 2.45,
-    safeSpeed: 176, meltRate: 0.21, width: 25, length: 44, shape: 'wedge',
+    safeSpeed: MELT_SAFE_SPEEDS.wedge, meltRate: 0.21, width: 27, length: 50, shape: 'wedge',
   },
   {
     id: 'hauler', name: 'HAULER', blurb: 'Heavy and fast. Melts ice fast: keep moving.',
     accel: 205, topSpeed: 522, grip: 10.0, driftGrip: 2.6, turn: 2.05,
-    safeSpeed: 208, meltRate: 0.29, width: 31, length: 50, shape: 'hauler',
+    safeSpeed: MELT_SAFE_SPEEDS.hauler, meltRate: 0.29, width: 38, length: 56, shape: 'hauler',
   },
 ];
 

@@ -5,6 +5,8 @@
 
 export const TRACK_SAMPLES = 720;
 
+export const TRACK_NAMES = ['FROZEN LAKE LOOP', 'GLACIER SWITCHBACKS', 'MIDNIGHT RINK'];
+
 export function buildTrack(definition) {
   const points = definition.points;
   const samples = [];
@@ -174,7 +176,7 @@ function figureEightPoints() {
 export const TRACK_DEFS = [
   {
     id: 'lake',
-    name: 'FROZEN LAKE LOOP',
+    name: TRACK_NAMES[0],
     tagline: 'Kidney loop, one mean hairpin',
     halfWidth: 86,
     pads: 6,
@@ -186,7 +188,7 @@ export const TRACK_DEFS = [
   },
   {
     id: 'glacier',
-    name: 'GLACIER SWITCHBACKS',
+    name: TRACK_NAMES[1],
     tagline: 'S-curves and narrow ice bridges',
     halfWidth: 80,
     pads: 7,
@@ -203,7 +205,7 @@ export const TRACK_DEFS = [
   },
   {
     id: 'rink',
-    name: 'MIDNIGHT RINK',
+    name: TRACK_NAMES[2],
     tagline: 'Figure-eight under the lamps',
     halfWidth: 82,
     pads: 6,
