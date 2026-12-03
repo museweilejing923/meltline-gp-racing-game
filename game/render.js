@@ -205,12 +205,12 @@ function drawTrails(ctx, game) {
         ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (p.melt > 0.3 && i % 2 === 0) {
-        const dark = p.melt > 0.65;
-        ctx.strokeStyle = dark ? `rgba(6,36,78,${0.9 * fade})` : `rgba(24,84,138,${0.72 * fade})`;
-        ctx.lineWidth = dark ? 4.6 : 3;
-        const len = 14 + p.melt * 48;
-        const spokes = 8;
+      if (p.melt > 0.3 && i % 3 === 0) {
+        const dark = p.melt > 0.7;
+        ctx.strokeStyle = dark ? `rgba(6,36,78,${0.88 * fade})` : `rgba(24,84,138,${0.7 * fade})`;
+        ctx.lineWidth = dark ? 3.8 : 2.6;
+        const len = 11 + p.melt * 38;
+        const spokes = 7;
         ctx.beginPath();
         for (let k = 0; k < spokes; k++) {
           const a = (k / spokes) * Math.PI * 2 + p.x * 0.01;
@@ -222,7 +222,7 @@ function drawTrails(ctx, game) {
         if (dark) {
           ctx.fillStyle = `rgba(5,30,64,${0.78 * fade})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 7 + p.melt * 8, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, 6 + p.melt * 6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -235,15 +235,15 @@ function drawTrails(ctx, game) {
 // showing through a ring of radiating fractures, big enough to read at
 // thumbnail size so the melt twist lands in a single glance.
 function drawMeltCrackBurst(ctx, car) {
-  if (car.melt < 0.45 || car.sinking > 0) return;
-  const strength = (car.melt - 0.45) / 0.55;
-  const reach = 34 + strength * 52;
-  ctx.fillStyle = `rgba(5,32,68,${0.55 + strength * 0.3})`;
+  if (car.melt < 0.5 || car.sinking > 0) return;
+  const strength = (car.melt - 0.5) / 0.5;
+  const reach = 26 + strength * 36;
+  ctx.fillStyle = `rgba(5,32,68,${0.5 + strength * 0.28})`;
   ctx.beginPath();
-  ctx.ellipse(car.x, car.y, 16 + strength * 16, 11 + strength * 11, car.angle, 0, Math.PI * 2);
+  ctx.ellipse(car.x, car.y, 13 + strength * 12, 9 + strength * 8, car.angle, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = `rgba(6,36,78,${0.75 + strength * 0.25})`;
-  ctx.lineWidth = 3.4 + strength * 2.2;
+  ctx.strokeStyle = `rgba(6,36,78,${0.72 + strength * 0.24})`;
+  ctx.lineWidth = 2.8 + strength * 1.6;
   ctx.beginPath();
   for (let k = 0; k < 9; k++) {
     const a = (k / 9) * Math.PI * 2 + car.x * 0.013;
@@ -278,7 +278,7 @@ export function drawCar(ctx, car, game) {
   ctx.ellipse(4, 5, L * 0.55, W * 0.62, car.angle, 0, Math.PI * 2);
   ctx.fill();
   ctx.rotate(car.angle);
-  ctx.scale(1.55, 1.55);
+  ctx.scale(1.34, 1.34);
   if (car.sinking > 0) {
     ctx.globalAlpha = 0.45;
     ctx.fillStyle = '#0a3a66';
@@ -368,7 +368,7 @@ export function drawCar(ctx, car, game) {
 function drawNamePlates(ctx, game) {
   if (!game || game.mode === 'title') return;
   for (const car of game.cars) {
-    const plateY = car.y - car.def.width * 1.55 - 26;
+    const plateY = car.y - car.def.width * 1.34 - 22;
     ctx.fillStyle = car.isPlayer ? 'rgba(255,90,46,0.92)' : 'rgba(8,24,40,0.75)';
     roundRect(ctx, car.x - 26, plateY, 52, 16, 5);
     ctx.fill();

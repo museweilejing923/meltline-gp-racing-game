@@ -23,21 +23,22 @@ function freeze(game) {
 function stageCover(game) {
   game.startRace(1, 0, { skipCountdown: true });
   const track = game.track;
-  // The final corner before the finish straight: the player drifts through
-  // its apex with the finish gantry in frame down the straight, so one
-  // glance reads track, drift, melt cracks and finish line together.
-  const corner = 668;
+  // The hairpin is the cover: the whole S-bend into the hairpin fills the
+  // frame so the track shape reads at a glance, the player drifts through
+  // the apex with melt cracks spreading under the car, and the refreeze
+  // pads on the approach show the racing line the corner rewards.
+  const hairpin = track.hairpin;
   game.raceTime = 74.3;
-  const [player, leader, dart, hauler, behind3, behind4] = game.cars;
-  game.placeCarAt(leader, corner + 52, 8, 374, { lapBase: 1, lapStart: 39.0, melt: 0.3, frost: 0.4 });
-  game.placeCarAt(player, corner - 18, -12, 440, {
-    lapBase: 1, lapStart: 38.2, bestLap: 36.1, melt: 0.7, frost: 0.6, slip: 0.46, slipV: -190, preTrail: true,
+  const [player, leader, behind1, behind2, behind3, behind4] = game.cars;
+  game.placeCarAt(leader, hairpin + 64, 10, 392, { lapBase: 1, lapStart: 39.0, melt: 0.3, frost: 0.4 });
+  game.placeCarAt(player, hairpin - 64, -14, 472, {
+    lapBase: 1, lapStart: 38.2, bestLap: 36.1, melt: 0.62, frost: 0.6, slip: 0.38, slipV: -140, preTrail: true,
   });
-  game.placeCarAt(dart, corner - 42, 20, 426, { lapBase: 1, lapStart: 38.6, melt: 0.5, frost: 0.35, preTrail: true });
-  game.placeCarAt(hauler, corner - 60, -18, 412, { lapBase: 1, lapStart: 39.4, melt: 0.42, frost: 0.3, preTrail: true });
-  game.placeCarAt(behind3, corner - 122, 14, 396, { lapBase: 1, lapStart: 40.1, melt: 0.32, frost: 0.25 });
-  game.placeCarAt(behind4, corner - 182, -10, 384, { lapBase: 1, lapStart: 40.8, melt: 0.26, frost: 0.2 });
-  game.runSteps(9, (g) => {
+  game.placeCarAt(behind1, hairpin - 148, 16, 428, { lapBase: 1, lapStart: 38.6, melt: 0.48, frost: 0.35, preTrail: true });
+  game.placeCarAt(behind2, hairpin - 208, -10, 410, { lapBase: 1, lapStart: 39.4, melt: 0.4, frost: 0.3, preTrail: true });
+  game.placeCarAt(behind3, hairpin - 258, 18, 394, { lapBase: 1, lapStart: 40.1, melt: 0.32, frost: 0.25 });
+  game.placeCarAt(behind4, hairpin - 316, -14, 380, { lapBase: 1, lapStart: 40.8, melt: 0.26, frost: 0.2 });
+  game.runSteps(24, (g) => {
     const input = autopilotInput(g.player, g.track, g.cars);
     input.handbrake = true;
     input.throttle = 1;
@@ -45,23 +46,20 @@ function stageCover(game) {
     input.boost = false;
     return input;
   });
-  // The apex pad refroze the ice mid-drift; the frame we want is the moment
-  // just before it, cracks spreading under the player and the ICE bar
-  // warning, while the rivals behind keep lighter crack trails. The camera
-  // sits close with the player centre-frame and the gantry down the
-  // straight in the lower right, so the drift, the crack star and the
-  // three car silhouettes stay large when the cover is shrunk for judging.
-  player.melt = 0.8;
-  player.frost = 0.72;
-  for (const p of player.trail.slice(-20)) p.melt = Math.max(p.melt, 0.78);
-  dart.melt = 0.5;
-  for (const p of dart.trail) p.melt = Math.min(p.melt, 0.58);
-  hauler.melt = 0.42;
-  for (const p of hauler.trail) p.melt = Math.min(p.melt, 0.5);
-  game.camera.scale = 1.12;
+  // Freeze the moment just before the apex pad refreezes the ice: cracks
+  // spreading under the drifting player, the ICE bar warning, rivals
+  // spaced out behind with lighter trails so no two cars overlap. The
+  // camera frames player and apex together at race distance, keeping the
+  // full bend, both pads and the minimap's kidney shape in view.
+  player.melt = 0.72;
+  player.frost = 0.7;
+  for (const p of player.trail.slice(-14)) p.melt = Math.max(p.melt, 0.68);
+  for (const p of behind1.trail) p.melt = Math.min(p.melt, 0.55);
+  game.camera.scale = 0.82;
   freeze(game);
-  game.camera.x = player.x + 70;
-  game.camera.y = player.y + 18;
+  const apex = sampleAt(track, hairpin);
+  game.camera.x = (player.x + apex.x) / 2 - 8;
+  game.camera.y = (player.y + apex.y) / 2 + 30;
 }
 
 function stageStart(game) {
